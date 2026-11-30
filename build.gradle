@@ -1,0 +1,41 @@
+
+plugins {
+    id 'java-library'
+}
+
+group = 'io.github.alexanderkorolkov'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    if (JavaVersion.current().isJava9Compatible()) {
+        options.release.set(8)
+    }
+}
+
+jar {
+    archiveBaseName.set('gdx-skija-test')
+    manifest {
+        attributes(
+                'Implementation-Title': 'gdx-skija-test',
+                'Implementation-Version': archiveVersion
+        )
+    }
+}
+
+dependencies {
+    api "com.badlogicgames.gdx:gdx:$gdxVersion"
+
+    implementation "io.github.humbleui:skija-shared:$skijaVersion"
+    implementation "com.ibm.icu:icu4j:$icuVersion"
+}
