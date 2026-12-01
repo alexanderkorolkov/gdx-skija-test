@@ -211,11 +211,14 @@ final class TextBuffer implements CharSequence {
     }
 
     private static int nextPriority() {
-        long value = PRIORITY_COUNTER.getAndIncrement() + 0x9E3779B97F4A7C15L;
-        value = (value ^ (value >>> 30)) * 0xBF58476D1CE4E5B9L;
-        value = (value ^ (value >>> 27)) * 0x94D049BB133111EBL;
-        value ^= value >>> 31;
-        return (int)(value ^ (value >>> 32));
+        // Mimics the behavior of SplitMix64, but for int states.
+        // Can't produce a duplicate priority until over 4 billion priorities have been generated.
+        int value = PRIORITY_COUNTER.getAndAdd(0x9E3779B9);
+        // This is the best 32-bit hash using this pattern as of November 30, 2026.
+        // https://github.com/skeeto/hash-prospector/issues/19#issuecomment-7119943144
+        value = (value ^ (value >>> 16)) * 0xe00332d3;
+        value = (value ^ (value >>> 15)) * 0x549a3597;
+        return value ^ value >>> 15;
     }
 
     private static Node merge(Node left, Node right) {
@@ -360,7 +363,7 @@ final class TextBuffer implements CharSequence {
         appendAll(node.right, result);
     }
 
-    private static final java.util.concurrent.atomic.AtomicLong PRIORITY_COUNTER = new java.util.concurrent.atomic.AtomicLong();
+    private static final java.util.concurrent.atomic.AtomicInteger PRIORITY_COUNTER = new java.util.concurrent.atomic.AtomicInteger();
 
     private static final class Node {
         private final String value;
