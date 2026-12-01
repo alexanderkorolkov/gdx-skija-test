@@ -21,6 +21,7 @@ public class MixedFieldTest extends ApplicationAdapter {
     ScreenViewport viewport;
     Stage stage;
     io.github.alexanderkorolkov.text.TextField aktField;
+    io.github.alexanderkorolkov.text.TextField aktArea;
     TextField s2dField;
     TextArea s2dArea;
     Skin skin;
@@ -65,6 +66,17 @@ public class MixedFieldTest extends ApplicationAdapter {
 
         s2dArea = new TextArea(longText, s2dField.getStyle());
 
+        aktArea = new io.github.alexanderkorolkov.text.TextField();
+        aktArea.setMultiline(true);
+        aktArea.setFont("Gentium");
+        aktArea.setFontSize(16f);
+        aktArea.setWidth(200);
+        aktArea.setText(longText);
+
+        ScrollPane aktPane = new ScrollPane(aktArea, skin);
+        aktPane.setScrollingDisabled(true, false);
+        aktPane.setFadeScrollBars(false);
+        aktPane.setSize(200, 100);
         Table table = new Table();
         table.setFillParent(true);
         table.add(new Label("S2Df ", skin)).width(60).height(32);
@@ -72,7 +84,9 @@ public class MixedFieldTest extends ApplicationAdapter {
         table.add(new Label("AKTf ", skin)).width(60).height(32);
         table.add(aktField).width(200).height(48).padTop(16).row();
         table.add(new Label("S2Da ", skin)).width(60).height(32);
-        table.add(s2dArea).width(200).height(s2dArea.getStyle().font.getLineHeight() * 5.5f).row();
+        table.add(s2dArea).width(200).height(60).row();
+        table.add(new Label("AKTa ", skin)).width(60).height(32);
+        table.add(aktPane).width(200).height(60).row();
         stage.addActor(table);
         Gdx.input.setInputProcessor(stage);
     }
