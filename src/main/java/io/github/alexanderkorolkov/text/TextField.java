@@ -2029,9 +2029,7 @@ public final class TextField extends WidgetGroup implements Disposable {
      */
     public void addFilters(Array<TextFilter> filters) {
         if (filters != null) {
-            for (TextFilter filter : filters) {
-                effects.addFilters(filter);
-            }
+            effects.addFilters(filters.toArray());
         }
     }
 
