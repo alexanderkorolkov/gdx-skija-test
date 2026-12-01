@@ -53,6 +53,7 @@ public class MixedFieldTest extends ApplicationAdapter {
         aktField.setFontSize(16f);
         aktField.setWidth(500);
         aktField.setHeight(48);
+        aktField.setText(text);
 
         s2dField = new TextField(text,
                 skin
@@ -68,8 +69,8 @@ public class MixedFieldTest extends ApplicationAdapter {
         table.setFillParent(true);
         table.add(new Label("S2Df ", skin)).width(60).height(32);
         table.add(s2dField).width(200).height(s2dField.getStyle().font.getLineHeight() * 2).row();
-        table.add(new Label("TTf  ", skin)).width(60).height(32);
-        table.add(aktField).width(200).height(48).row();
+        table.add(new Label("AKTf ", skin)).width(60).height(32);
+        table.add(aktField).width(200).height(48).padTop(16).row();
         table.add(new Label("S2Da ", skin)).width(60).height(32);
         table.add(s2dArea).width(200).height(s2dArea.getStyle().font.getLineHeight() * 5.5f).row();
         stage.addActor(table);
@@ -87,7 +88,6 @@ public class MixedFieldTest extends ApplicationAdapter {
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
-        Text.init(width, height);
     }
 
     public static void main(String[] args) {
