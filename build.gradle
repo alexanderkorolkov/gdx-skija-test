@@ -1,10 +1,42 @@
 
 plugins {
     id 'java-library'
+    id "com.vanniktech.maven.publish" version "0.37.0"
 }
 
-group = 'io.github.alexanderkorolkov'
-version = '1.0.0'
+def projectName = 'gdx-skija-test'
+
+group = "$GROUP" // You can set the group in gradle.properties .
+version = "$VERSION_NAME" // You can set the version in gradle.properties .
+
+import com.vanniktech.maven.publish.JavaLibrary
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.SourcesJar
+
+// This just makes sure that a Javadoc JAR and a sources JAR are produced.
+mavenPublishing {
+    configure(new JavaLibrary(new JavadocJar.Javadoc(), new SourcesJar.Sources()))
+}
+
+// This sets the Javadoc JAR to have hopefully the correct name. This may need adjustment.
+plainJavadocJar.archiveBaseName.set(projectName)
+
+// There's pretty much no reason to use any encoding other than UTF-8 .
+[compileJava, compileTestJava, javadoc]*.options*.encoding = 'UTF-8'
+
+// Disable JDK 8's doclint
+// http://blog.joda.org/2014/02/turning-off-doclint-in-jdk-8-javadoc.html
+if (JavaVersion.current().isJava8Compatible()) {
+    allprojects {
+        tasks.withType(Javadoc).tap {
+            configureEach {
+                // The -quiet is because of some sort of weird JDK JavaCompiler bug:
+                // https://discuss.gradle.org/t/passing-arguments-to-compiler-and-javadoc/1661
+                options.addStringOption('Xdoclint:none,-missing', '-quiet')
+            }
+        }
+    }
+}
 
 repositories {
     mavenCentral()
@@ -16,6 +48,28 @@ java {
     withSourcesJar()
 }
 
+compileJava {
+    // The default Java language level this targets is 8, which is as low as current
+    // (Java 20 and newer) JDKs will permit you to target.
+    // You must use 8 if any libraries you use need Java 8, which now includes libGDX.
+    sourceCompatibility = "8"
+    targetCompatibility = "8"
+    if (JavaVersion.current().isJava9Compatible()) {
+        options.release.set(8)
+    }
+}
+
+compileTestJava {
+    // LWJGL3 needs Java 8 starting in libGDX 1.11.0, which forces tests that use LWJGL3
+    // to use Java 8 or higher. Using options.release enforces compatibility with Java 8,
+    // including how NIO Buffers behave (which broke compatibility in Java 9).
+    sourceCompatibility = "8"
+    targetCompatibility = "8"
+    if (JavaVersion.current().isJava9Compatible()) {
+        options.release.set(8)
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     if (JavaVersion.current().isJava9Compatible()) {
@@ -23,19 +77,37 @@ tasks.withType(JavaCompile).configureEach {
     }
 }
 
+// JavaDocs will be published inside the docs/ folder, which you can easily put on GitHub Pages
+// in your repo settings.
+// You may instead want to remove this line if frequent doc changes use up too much repo space,
+// or if you use a different version control host that doesn't host HTML like this.
+javadoc {
+    destinationDir = file('docs/apidocs')
+    options {
+        links('https://javadoc.io/doc/com.badlogicgames.gdx/gdx/latest/')
+    }
+}
+
+apply plugin: 'idea'
+// This makes IDEA avoid including generated JavaDocs (which are HTML files) in any search results.
+// If you changed where JavaDocs are published above, you should change the next line, too.
+idea.module.excludeDirs += [file("docs/")]
+
 jar {
-    archiveBaseName.set('gdx-skija-test')
+    archiveBaseName.set(projectName)
     manifest {
-        attributes(
-                'Implementation-Title': 'gdx-skija-test',
-                'Implementation-Version': archiveVersion
-        )
+        attributes 'Implementation-Title': projectName, 'Implementation-Version': archiveVersion
     }
 }
 
 dependencies {
     api "com.badlogicgames.gdx:gdx:$gdxVersion"
 
-    implementation "io.github.humbleui:skija-shared:$skijaVersion"
-    implementation "com.ibm.icu:icu4j:$icuVersion"
+    api "io.github.humbleui:skija-shared:$skijaVersion"
+    api "com.ibm.icu:icu4j:$icuVersion"
+
+    testImplementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    testImplementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+    testImplementation "junit:junit:4.13.2"
+
 }
