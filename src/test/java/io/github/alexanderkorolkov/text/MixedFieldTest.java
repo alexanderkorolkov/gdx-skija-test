@@ -81,8 +81,8 @@ public class MixedFieldTest extends ApplicationAdapter {
         aktTyping.addFilters(shadow);
         aktTyping.setWidth(500);
         aktTyping.setHeight(48);
-        aktTyping.setText(text);
         aktTyping.setMaxLength(0);
+        aktTyping.setText(text);
         TemporalAction typing = new TemporalAction() {
             @Override
             protected void update(float percent) {

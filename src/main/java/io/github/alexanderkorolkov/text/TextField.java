@@ -5952,7 +5952,15 @@ public final class TextField extends WidgetGroup implements Disposable {
         last = Math.min(singleLineChunks.size() - 1, last + 1);
         for (int i = first; i <= last; i++) {
             SingleLineChunk chunk = singleLineChunks.get(i);
-            drawSegment(chunk.text, drawPosition.x + chunk.prefixWidth, drawPosition.y, argb, effects, chunk.start);
+            if(chunk.start > maxLength) break;
+            if(chunk.end >= maxLength) {
+                if(maxLength - chunk.start > 0 && Character.isHighSurrogate(chunk.text.charAt(maxLength - chunk.start - 1)))
+                    drawSegment(chunk.text.substring(0, maxLength - chunk.start - 1), drawPosition.x + chunk.prefixWidth, drawPosition.y, argb, effects, chunk.start);
+                else
+                    drawSegment(chunk.text.substring(0, maxLength - chunk.start), drawPosition.x + chunk.prefixWidth, drawPosition.y, argb, effects, chunk.start);
+            }
+            else
+                drawSegment(chunk.text, drawPosition.x + chunk.prefixWidth, drawPosition.y, argb, effects, chunk.start);
         }
     }
 
@@ -5986,7 +5994,7 @@ public final class TextField extends WidgetGroup implements Disposable {
         }
         if (hasHtmlImageInRange(0, displayText.length())) drawLineWithImages(batch, line, 0, argb, parentAlpha);
         else if (singleLineChunked) drawSingleLineChunks(argb);
-        else drawSegment(displayText.toString(), drawPosition.x, drawPosition.y, argb, effects, 0);
+        else drawSegment(displayText.substring(0, Math.min(maxLength, displayText.length())), drawPosition.x, drawPosition.y, argb, effects, 0);
         if (hasSelection() && (isFocused() || alwaysShowSelection)) drawHtmlImageSelection();
         if (editable && isFocused() && !hasSelection() && cursorVisible) {
             float cursorX = drawPosition.x + getLineOffsetX(lines.get(0), caretPosition);
@@ -6192,8 +6200,9 @@ public final class TextField extends WidgetGroup implements Disposable {
 
     private void drawSegment(String value, float x, float y, int argb, TextFilters effects, int absoluteStart) {
         if (value.isEmpty()) return;
+        int absoluteEnd = absoluteStart + value.length();
         if (textFormats.isEmpty() && !htmlContent.hasLinkStateFormats()
-            && !hasTabInRange(absoluteStart, absoluteStart + value.length())) {
+            && !hasTabInRange(absoluteStart, absoluteEnd)) {
             FontManager.FontFace face = defaultTextFormat.getFont() == null ? font : fonts.getFont(defaultTextFormat.getFont());
             float size = defaultTextFormat.getSize() == null ? fontSize : defaultTextFormat.getSize();
             boolean segmentBold = defaultTextFormat.getBold() == null ? bold : defaultTextFormat.getBold();
@@ -6206,7 +6215,6 @@ public final class TextField extends WidgetGroup implements Disposable {
                 segmentStrikethrough, effects);
             return;
         }
-        int absoluteEnd = absoluteStart + value.length();
         int cursor = absoluteStart;
         float drawX = x;
         while (cursor < absoluteEnd) {
