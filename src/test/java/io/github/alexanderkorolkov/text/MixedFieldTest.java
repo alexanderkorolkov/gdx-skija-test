@@ -2,6 +2,7 @@ package io.github.alexanderkorolkov.text;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.graphics.Color;
@@ -69,6 +70,7 @@ public class MixedFieldTest extends ApplicationAdapter {
         aktArea.setWidth(190); // FIXME: change this line and see how it affects the top position shown
         aktArea.setHeight(100);
         aktArea.setText(longText);
+        aktArea.addAction(new TypingAction(0.16f)); // FIXME: multi-line TextFields can't use maxLength yet
 
         ScrollPane aktPane = new ScrollPane(aktArea, skin);
         aktPane.setScrollingDisabled(true, false);
@@ -81,9 +83,8 @@ public class MixedFieldTest extends ApplicationAdapter {
         aktTyping.addFilters(shadow);
         aktTyping.setWidth(500);
         aktTyping.setHeight(48);
-        aktTyping.setMaxLength(0);
         aktTyping.setText("Typing ⌨️ Effect!");
-        aktTyping.addAction(new TypingAction(0.16f));
+        aktTyping.setMaxLength(0);
 
         Table table = new Table();
         table.setFillParent(true);
@@ -105,6 +106,8 @@ public class MixedFieldTest extends ApplicationAdapter {
     public void render() {
         ScreenUtils.clear(Color.DARK_GRAY);
 
+        if(Gdx.input.isKeyJustPressed(Input.Keys.T))
+            aktTyping.addAction(new TypingAction(0.16f));
         stage.act();
         stage.draw();
     }
