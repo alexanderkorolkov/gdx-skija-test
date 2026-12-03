@@ -82,16 +82,8 @@ public class MixedFieldTest extends ApplicationAdapter {
         aktTyping.setWidth(500);
         aktTyping.setHeight(48);
         aktTyping.setMaxLength(0);
-        aktTyping.setText(text);
-        TemporalAction typing = new TemporalAction() {
-            @Override
-            protected void update(float percent) {
-                io.github.alexanderkorolkov.text.TextField tgt = ((io.github.alexanderkorolkov.text.TextField)target);
-                tgt.setMaxLength((int)(tgt.getLength() * percent));
-            }
-        };
-        typing.setDuration(10);
-        aktTyping.addAction(typing);
+        aktTyping.setText("Typing ⌨️ Effect!");
+        aktTyping.addAction(new TypingAction(0.16f));
 
         Table table = new Table();
         table.setFillParent(true);
