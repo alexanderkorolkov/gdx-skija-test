@@ -5541,6 +5541,7 @@ public final class TextField extends WidgetGroup implements Disposable {
         int end = Math.min(lines.size(), first + getVisibleLineCount(first) + 1);
         for (int lineIndex = first; lineIndex < end; lineIndex++) {
             VisualLine line = lines.get(lineIndex);
+            int endLine = Math.min(maxLength, line.end);
             float localBaseline = getLineBaseline(lineIndex) + scrollY;
             if (localBaseline < -line.height || localBaseline > getHeight() + line.height) continue;
             String lineText = line.displayText;
@@ -5548,7 +5549,7 @@ public final class TextField extends WidgetGroup implements Disposable {
             drawPosition.set(lineX, localBaseline);
             localToScreenCoordinates(drawPosition);
             int selectedStart = Math.max(getSelectionStart(), line.start);
-            int selectedEnd = Math.min(getSelectionEnd(), line.end);
+            int selectedEnd = Math.min(getSelectionEnd(), endLine);
             if (selectedEnd > selectedStart && (isFocused() || alwaysShowSelection)) {
                 float left = drawPosition.x + getLineOffsetX(line, selectedStart);
                 float right = drawPosition.x + getLineOffsetX(line, selectedEnd);
@@ -5559,7 +5560,7 @@ public final class TextField extends WidgetGroup implements Disposable {
             if (line.firstInParagraph && Boolean.TRUE.equals(paragraphFormat.getBullet())) {
                 renderer.drawText("•", font, fontSize, bold, drawPosition.x - getBulletWidth(paragraphFormat), drawPosition.y, argb, false, effects);
             }
-            if (hasHtmlImageInRange(line.start, line.end)) drawLineWithImages(batch, line, lineIndex, argb, parentAlpha);
+            if (hasHtmlImageInRange(line.start, endLine)) drawLineWithImages(batch, line, lineIndex, argb, parentAlpha);
             else drawAlignedLine(line, lineText, argb, paragraphFormat);
             drawMultilineCaret(line, lineIndex, caretLineIndex);
         }
@@ -5669,15 +5670,18 @@ public final class TextField extends WidgetGroup implements Disposable {
 
     private void drawAlignedLine(VisualLine line, String lineText, int argb, TextFormat paragraphFormat) {
         if (paragraphFormat.getAlign() != TextFormat.Align.JUSTIFY || lineIndexIsParagraphLast(line)) {
-            drawSegment(lineText, drawPosition.x, drawPosition.y, argb, effects, line.start);
+            if(maxLength < line.end)
+                drawSegment(lineText.substring(0, Math.max(0, maxLength - line.start)), drawPosition.x, drawPosition.y, argb, effects, line.start);
+            else
+                drawSegment(lineText, drawPosition.x, drawPosition.y, argb, effects, line.start);
             return;
         }
         int spaces = 0;
-        int length = Math.min(lineText.length(), maxLength - line.start);
+        int length = Math.max(0, Math.min(lineText.length(), maxLength - line.start));
         for (int i = 0; i < length; i++) if (lineText.charAt(i) == ' ') spaces++;
         float extra = spaces == 0 ? 0f : Math.max(0f, getWidth() - getLineLeft(line) - 4f - getLineRightMargin(line) - getLineTextWidth(line)) / spaces;
         if (extra <= 0f) {
-            drawSegment(lineText, drawPosition.x, drawPosition.y, argb, effects, line.start);
+            drawSegment(lineText.substring(0, length), drawPosition.x, drawPosition.y, argb, effects, line.start);
             return;
         }
         int cursor = 0;
