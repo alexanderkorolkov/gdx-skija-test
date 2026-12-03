@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.CpuSpriteBatch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -24,6 +25,7 @@ public class MixedFieldTest extends ApplicationAdapter {
     Stage stage;
     io.github.alexanderkorolkov.text.TextField aktField;
     io.github.alexanderkorolkov.text.TextField aktArea;
+    io.github.alexanderkorolkov.text.TextField aktTyping;
     TextField s2dField;
     TextArea s2dArea;
     Skin skin;
@@ -72,6 +74,25 @@ public class MixedFieldTest extends ApplicationAdapter {
         aktPane.setScrollingDisabled(true, false);
         aktPane.setFadeScrollBars(false);
         aktPane.setSize(200, 60); // FIXME: this seems to relate to the above setWidth() call
+
+        aktTyping = new io.github.alexanderkorolkov.text.TextField();
+        aktTyping.setFont("Gentium");
+        aktTyping.setFontSize(16f);
+        aktTyping.addFilters(shadow);
+        aktTyping.setWidth(500);
+        aktTyping.setHeight(48);
+        aktTyping.setText(text);
+        aktTyping.setMaxLength(0);
+        TemporalAction typing = new TemporalAction() {
+            @Override
+            protected void update(float percent) {
+                io.github.alexanderkorolkov.text.TextField tgt = ((io.github.alexanderkorolkov.text.TextField)target);
+                tgt.setMaxLength((int)(tgt.getLength() * percent));
+            }
+        };
+        typing.setDuration(10);
+        aktTyping.addAction(typing);
+
         Table table = new Table();
         table.setFillParent(true);
         table.add(new Label("S2Df ", skin)).width(60).height(32);
@@ -82,6 +103,8 @@ public class MixedFieldTest extends ApplicationAdapter {
         table.add(s2dArea).width(200).height(60).row();
         table.add(new Label("AKTa ", skin)).width(60).height(32);
         table.add(aktPane).width(200).height(60).row();
+        table.add(new Label("AKTt ", skin)).width(60).height(32);
+        table.add(aktTyping).width(200).height(48).row();
         stage.addActor(table);
         Gdx.input.setInputProcessor(stage);
     }

@@ -5571,7 +5571,8 @@ public final class TextField extends WidgetGroup implements Disposable {
         int cursor = line.start;
         float localX = getLineLeft(line) + getLineAlignmentOffset(line) - (multiline ? scrollX : scrollX);
         float baseline = getLineBaseline(lineIndex) + (multiline ? scrollY : 0f);
-        while (cursor < line.end) {
+        int end = Math.min(maxLength, line.end);
+        while (cursor < end) {
             HtmlText.InlineImage image = getHtmlImageAt(cursor);
             if (image != null && text.charAt(cursor) == '\uFFFC') {
                 if (!image.isFloating() || !multiline) {
@@ -5586,12 +5587,12 @@ public final class TextField extends WidgetGroup implements Disposable {
                 continue;
             }
             int segmentEnd = cursor + 1;
-            while (segmentEnd < line.end && getHtmlImageAt(segmentEnd) == null) {
+            while (segmentEnd < end && getHtmlImageAt(segmentEnd) == null) {
                 segmentEnd = GraphemeSegmenter.next(text, segmentEnd);
                 if (segmentEnd <= cursor) break;
             }
-            if (segmentEnd > line.end) segmentEnd = line.end;
-            if (segmentEnd <= cursor) segmentEnd = Math.min(line.end, cursor + 1);
+            if (segmentEnd > end) segmentEnd = end;
+            if (segmentEnd <= cursor) segmentEnd = Math.min(end, cursor + 1);
             String segment = displayText.substring(cursor, segmentEnd);
             drawPosition.set(localX, baseline);
             localToScreenCoordinates(drawPosition);
@@ -5672,7 +5673,8 @@ public final class TextField extends WidgetGroup implements Disposable {
             return;
         }
         int spaces = 0;
-        for (int i = 0; i < lineText.length(); i++) if (lineText.charAt(i) == ' ') spaces++;
+        int length = Math.min(lineText.length(), maxLength - line.start);
+        for (int i = 0; i < length; i++) if (lineText.charAt(i) == ' ') spaces++;
         float extra = spaces == 0 ? 0f : Math.max(0f, getWidth() - getLineLeft(line) - 4f - getLineRightMargin(line) - getLineTextWidth(line)) / spaces;
         if (extra <= 0f) {
             drawSegment(lineText, drawPosition.x, drawPosition.y, argb, effects, line.start);
@@ -5680,15 +5682,15 @@ public final class TextField extends WidgetGroup implements Disposable {
         }
         int cursor = 0;
         float x = drawPosition.x;
-        while (cursor < lineText.length()) {
+        while (cursor < length) {
             int next = cursor;
-            while (next < lineText.length() && lineText.charAt(next) != ' ') next++;
+            while (next < length && lineText.charAt(next) != ' ') next++;
             if (next > cursor) {
                 String word = lineText.substring(cursor, next);
                 drawSegment(word, x, drawPosition.y, argb, effects, line.start + cursor);
                 x += measureWidth(word, line.start + cursor);
             }
-            if (next < lineText.length()) {
+            if (next < length) {
                 String space = lineText.substring(next, next + 1);
                 drawSegment(space, x, drawPosition.y, argb, effects, line.start + next);
                 x += measureWidth(space, line.start + next) + extra;
