@@ -70,7 +70,7 @@ public class MixedFieldTest extends ApplicationAdapter {
         aktArea.setWidth(190); // FIXME: change this line and see how it affects the top position shown
         aktArea.setHeight(100);
         aktArea.setText(longText);
-        aktArea.addAction(new TypingAction(0.16f)); // FIXME: multi-line TextFields can't use maxLength yet
+        aktArea.addAction(new TypingAction());
 
         ScrollPane aktPane = new ScrollPane(aktArea, skin);
         aktPane.setScrollingDisabled(true, false);
