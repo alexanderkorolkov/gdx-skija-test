@@ -32,6 +32,9 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 import java.lang.management.ManagementFactory;
 /*
+With the default GC on Java 27, this only gradually allocates memory, possibly just due to showing the framerate.
+It gets over 530 FPS reliably.
+
 [MEMORY] text size: 100000 bytes
 [MEMORY] ThreadMXBean reports font16 uses
 1460768 bytes.
@@ -43,6 +46,32 @@ import java.lang.management.ManagementFactory;
 17701816, Native heap: 17701816
 [MEMORY] Java heap:
 17953512, Native heap: 17953512
+...
+[MEMORY] Java heap:
+21525648, Native heap: 21525648
+
+ */
+/*
+With ZGC as garbage collector, this gets over 550 FPS reliably.
+
+[MEMORY] text size: 100000 bytes
+[MEMORY] ThreadMXBean reports font16 uses
+1184024 bytes.
+[MEMORY] ThreadMXBean reports label uses
+4014120 bytes.
+[MEMORY] Java heap:
+69206016, Native heap: 69206016
+[MEMORY] Java heap:
+69206016, Native heap: 69206016
+[MEMORY] Java heap:
+71303168, Native heap: 71303168
+[MEMORY] Java heap:
+71303168, Native heap: 71303168
+[MEMORY] Java heap:
+71303168, Native heap: 71303168
+[MEMORY] Java heap:
+71303168, Native heap: 71303168
+
  */
 
 /**
@@ -132,7 +161,7 @@ public class Issue7508Test extends ApplicationAdapter {
     stage.getViewport().apply(true);
     stage.draw();
     Gdx.app.log("MEMORY", "Java heap:\n" + Gdx.app.getJavaHeap() + ", Native heap: " + Gdx.app.getNativeHeap());
-//    Gdx.graphics.setTitle(Gdx.graphics.getFramesPerSecond() + " FPS");
+    Gdx.graphics.setTitle(Gdx.graphics.getFramesPerSecond() + " FPS");
   }
 
   @Override

@@ -32,29 +32,81 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 import java.lang.management.ManagementFactory;
 /*
+With the default GC, this allocates constantly, but never uses more than 15MB of RAM.
+It reliably gets over 93 FPS.
+
 [MEMORY] text size: 100000 bytes
 [MEMORY] ThreadMXBean reports font16 uses
-2898224 bytes.
+2283640 bytes.
 [MEMORY] ThreadMXBean reports label uses
-11299320 bytes.
+9716800 bytes.
 [MEMORY] Java heap:
-11826712, Native heap: 11826712
+9689104, Native heap: 9689104
 [MEMORY] Java heap:
-6317808, Native heap: 6317808
+11199216, Native heap: 11199216
 [MEMORY] Java heap:
-7619920, Native heap: 7619920
+12742136, Native heap: 12742136
 [MEMORY] Java heap:
-9084808, Native heap: 9084808
+13857288, Native heap: 13857288
 [MEMORY] Java heap:
-10386920, Native heap: 10386920
+7030624, Native heap: 7030624
 [MEMORY] Java heap:
-11688992, Native heap: 11688992
+8027224, Native heap: 8027224
 [MEMORY] Java heap:
-13153840, Native heap: 13153840
+9166200, Native heap: 9166200
 [MEMORY] Java heap:
-14455952, Native heap: 14455952
+10162800, Native heap: 10162800
 [MEMORY] Java heap:
-7503248, Native heap: 7503248
+11159400, Native heap: 11159400
+[MEMORY] Java heap:
+12156000, Native heap: 12156000
+[MEMORY] Java heap:
+13294976, Native heap: 13294976
+[MEMORY] Java heap:
+14335392, Native heap: 14335392
+[MEMORY] Java heap:
+7213776, Native heap: 7213776
+ */
+
+/*
+With ZGC, this reliably gets 78 or higher FPS.
+It allocates every frame, going up to using 1.5GB of RAM before dropping below 70MB.
+
+[MEMORY] text size: 100000 bytes
+[MEMORY] ThreadMXBean reports font16 uses
+2391888 bytes.
+[MEMORY] ThreadMXBean reports label uses
+12597872 bytes.
+[MEMORY] Java heap:
+65011712, Native heap: 65011712
+[MEMORY] Java heap:
+67108864, Native heap: 67108864
+[MEMORY] Java heap:
+69206016, Native heap: 69206016
+[MEMORY] Java heap:
+69206016, Native heap: 69206016
+[MEMORY] Java heap:
+71303168, Native heap: 71303168
+[MEMORY] Java heap:
+73400320, Native heap: 73400320
+[MEMORY] Java heap:
+73400320, Native heap: 73400320
+[MEMORY] Java heap:
+75497472, Native heap: 75497472
+[MEMORY] Java heap:
+77594624, Native heap: 77594624
+[MEMORY] Java heap:
+77594624, Native heap: 77594624
+[MEMORY] Java heap:
+79691776, Native heap: 79691776
+[MEMORY] Java heap:
+81788928, Native heap: 81788928
+...
+[MEMORY] Java heap:
+1539309568, Native heap: 1539309568
+[MEMORY] Java heap:
+69206016, Native heap: 69206016
+
  */
 
 /**
@@ -147,7 +199,7 @@ public class Issue7508AKTest extends ApplicationAdapter {
     stage.getViewport().apply(true);
     stage.draw();
     Gdx.app.log("MEMORY", "Java heap:\n" + Gdx.app.getJavaHeap() + ", Native heap: " + Gdx.app.getNativeHeap());
-//    Gdx.graphics.setTitle(Gdx.graphics.getFramesPerSecond() + " FPS");
+    Gdx.graphics.setTitle(Gdx.graphics.getFramesPerSecond() + " FPS");
   }
 
   @Override
