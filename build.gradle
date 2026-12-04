@@ -108,6 +108,10 @@ dependencies {
 
     testImplementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
     testImplementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+
+    testImplementation "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+    testImplementation "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
+
     testImplementation "io.github.humbleui:skija-windows-x64:$skijaVersion"
     testImplementation "io.github.humbleui:skija-linux-x64:$skijaVersion"
     testImplementation "io.github.humbleui:skija-linux-arm64:$skijaVersion"
