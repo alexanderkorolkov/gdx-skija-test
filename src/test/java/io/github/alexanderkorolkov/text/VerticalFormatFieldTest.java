@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
-import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.alexanderkorolkov.text.filters.TextShadow;
@@ -22,13 +21,8 @@ import static com.badlogic.gdx.utils.Align.left;
 public class VerticalFormatFieldTest extends ApplicationAdapter {
     ScreenViewport viewport;
     Stage stage;
-    io.github.alexanderkorolkov.text.TextField aktField;
-    io.github.alexanderkorolkov.text.TextField aktArea;
-    io.github.alexanderkorolkov.text.TextField aktTyping;
-    TextFormat lo;
-    TextFormat md;
-    TextFormat hi;
     Skin skin;
+    InputTextBoxUI newsInfoTextBox;
     @Override
     public void create() {
         SpriteBatch batch = new SpriteBatch(1000);
@@ -43,53 +37,20 @@ public class VerticalFormatFieldTest extends ApplicationAdapter {
         TextShadow shadow = new TextShadow(new Color(0f, 0f, 0f, 1f), -1f, 1f, 1f);
         String text = "Emoji: '🎉'";
         String longText =
-                "ABCDEFGHIJKLMNOPQRSTUVWXYabcdefghijklmnopqrstuvwxyABCDEFGHIJKLMNOPQRSTUVWXYabcdefghijklmnopqrstuvwxy";
+                "ABC DEFGHI JKLMNO PQRSTUV WXY abc defghi jklmno pqrstuv wxy ABC DEFGHI JKLMNO PQRSTUV WXY abc defghi jklmno pqrstuv wxy " +
+                        "ABC DEFGHI JKLMNO PQRSTUV WXY abc defghi jklmno pqrstuv wxy ABC DEFGHI JKLMNO PQRSTUV WXY abc defghi jklmno pqrstuv wxy " +
+                        "ABC DEFGHI JKLMNO PQRSTUV WXY abc defghi jklmno pqrstuv wxy ABC DEFGHI JKLMNO PQRSTUV WXY abc defghi jklmno pqrstuv wxy ";
 
-        lo = new TextFormat().setVerticalAlign(TextFormat.VerticalAlign.BOTTOM);
-        md = new TextFormat().setVerticalAlign(TextFormat.VerticalAlign.CENTER);
-        hi = new TextFormat().setVerticalAlign(TextFormat.VerticalAlign.TOP);
+        newsInfoTextBox = new InputTextBoxUI()
+                .size(289f, 180f)
+                .setFont("Gentium").setFontSize(12f).setFontColor(new Color(0xA6A296FF))
+                .setMultiline(true).setWordWrap(true)
+                .setText(longText)
+                .setEditable(false);
 
-        aktField = new io.github.alexanderkorolkov.text.TextField();
-        aktField.setFont("Gentium");
-        aktField.setFontSize(16f);
-        aktField.addFilters(shadow);
-        aktField.setWidth(500);
-        aktField.setHeight(48);
-        aktField.setText(text);
-
-        aktArea = new io.github.alexanderkorolkov.text.TextField();
-        aktArea.setMultiline(true);
-        aktArea.setFont("Gentium");
-        aktArea.setFontSize(24f);
-        aktArea.addFilters(shadow);
-        aktArea.setWidth(190); // FIXME: change this line and see how it affects the top position shown
-        aktArea.setHeight(100);
-        aktArea.setText(longText);
-
-
-        ScrollPane aktPane = new ScrollPane(aktArea, skin);
-        aktPane.setScrollingDisabled(true, false);
-        aktPane.setFadeScrollBars(false);
-        aktPane.setSize(200, 60); // FIXME: this seems to relate to the above setWidth() call
-
-        aktTyping = new io.github.alexanderkorolkov.text.TextField();
-        aktTyping.setFont("Gentium");
-        aktTyping.setFontSize(16f);
-        aktTyping.addFilters(shadow);
-        aktTyping.setWidth(500);
-        aktTyping.setHeight(48);
-        aktTyping.setText("Typing ⌨️ Effect!");
-        aktTyping.setMaxLength(0);
-
-        Table table = new Table();
-        table.setFillParent(true);
-        table.add(new Label("AKTf ", skin)).width(60).height(32);
-        table.add(aktField).width(200).height(48).padTop(16).row();
-        table.add(new Label("AKTa ", skin)).width(60).height(32);
-        table.add(aktPane).width(200).height(60).row();
-        table.add(new Label("AKTt ", skin)).width(60).height(32);
-        table.add(aktTyping).width(200).height(48).row();
-        stage.addActor(table);
+        newsInfoTextBox.getTextBox().setVerticalAlign(TextFormat.VerticalAlign.TOP);
+        newsInfoTextBox.setPosition(7f, stage.getHeight() - 180f - 189f);
+        stage.addActor(newsInfoTextBox);
         Gdx.input.setInputProcessor(stage);
     }
 
@@ -97,15 +58,12 @@ public class VerticalFormatFieldTest extends ApplicationAdapter {
     public void render() {
         ScreenUtils.clear(Color.DARK_GRAY);
 
-        if(Gdx.input.isKeyJustPressed(Input.Keys.T))
-            aktTyping.addAction(new TypingAction(0.16f));
-
         // Should change vertical alignment format about every half-second.
         // Does not currently do anything.
         switch ((int)(System.currentTimeMillis() >>> 9) & 3){
-            case 0:  aktField.setTextFormat(lo); break;
-            case 2:  aktField.setTextFormat(hi); break;
-            default: aktField.setTextFormat(md); break;
+            case 0:  newsInfoTextBox.getTextBox().setVerticalAlign(TextFormat.VerticalAlign.BOTTOM); break;
+            case 2:  newsInfoTextBox.getTextBox().setVerticalAlign(TextFormat.VerticalAlign.TOP); break;
+            default: newsInfoTextBox.getTextBox().setVerticalAlign(TextFormat.VerticalAlign.CENTER); break;
         }
 
         stage.act();
