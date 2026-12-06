@@ -3631,6 +3631,29 @@ public final class TextField extends WidgetGroup implements Disposable {
             return (ascent + descent) * 0.5f - getLineTop(lineIndex);
         }
 
+        TextFormat.VerticalAlign verticalAlign = type == TextFieldType.STATIC
+                ? defaultTextFormat.getVerticalAlign()
+                : null;
+
+        if (verticalAlign != null) {
+            boolean singleLine = !multiline || lines.size() == 1;
+            float padding = singleLine ? 0f : TEXT_VERTICAL_PADDING;
+            float contentHeight = singleLine
+                    ? Math.max(1f, descent - ascent + getLineLeading(lineIndex))
+                    : getTotalLinesHeight();
+            float availableHeight = Math.max(0f, getHeight() - padding * 2f);
+            float freeSpace = Math.max(0f, availableHeight - contentHeight);
+            float offset = 0f;
+
+            if (verticalAlign == TextFormat.VerticalAlign.CENTER) {
+                offset = freeSpace * 0.5f;
+            } else if (verticalAlign == TextFormat.VerticalAlign.BOTTOM) {
+                offset = freeSpace;
+            }
+
+            return getHeight() - padding - offset - getLineTop(lineIndex) + ascent;
+        }
+
         if (!multiline || type == TextFieldType.STATIC && lines.size() == 1) {
             float visualHeight = Math.max(1f, descent - ascent + getLineLeading(lineIndex));
             float topPadding = Math.max(0f, (getHeight() - visualHeight) * 0.5f);

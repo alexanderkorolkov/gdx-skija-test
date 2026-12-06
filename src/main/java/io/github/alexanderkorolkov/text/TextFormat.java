@@ -24,6 +24,12 @@ public final class TextFormat {
         JUSTIFY
     }
 
+    public enum VerticalAlign {
+        TOP,
+        CENTER,
+        BOTTOM
+    }
+
     private String font;
     private Float size;
     private Integer color;
@@ -35,6 +41,7 @@ public final class TextFormat {
     private String url;
     private String target;
     private Align align;
+    private VerticalAlign verticalAlign = VerticalAlign.CENTER;
     private Float leftMargin;
     private Float rightMargin;
     private Float indent;
@@ -312,6 +319,15 @@ public final class TextFormat {
         return this;
     }
 
+    public VerticalAlign getVerticalAlign() {
+        return verticalAlign;
+    }
+
+    public TextFormat setVerticalAlign(VerticalAlign verticalAlign) {
+        this.verticalAlign = Objects.requireNonNull(verticalAlign, "verticalAlign");
+        return this;
+    }
+
     /**
      * Returns the paragraph left margin, or null when it is unspecified.
      *
@@ -483,6 +499,7 @@ public final class TextFormat {
         url = source.url;
         target = source.target;
         align = source.align;
+        verticalAlign = source.verticalAlign;
         leftMargin = source.leftMargin;
         rightMargin = source.rightMargin;
         indent = source.indent;
@@ -521,6 +538,7 @@ public final class TextFormat {
         if (source.url != null) url = source.url;
         if (source.target != null) target = source.target;
         if (source.align != null) align = source.align;
+        if (source.verticalAlign != null) verticalAlign = source.verticalAlign;
         if (source.leftMargin != null) leftMargin = source.leftMargin;
         if (source.rightMargin != null) rightMargin = source.rightMargin;
         if (source.indent != null) indent = source.indent;
@@ -548,6 +566,7 @@ public final class TextFormat {
         url = null;
         target = null;
         align = null;
+        verticalAlign = null;
         leftMargin = null;
         rightMargin = null;
         indent = null;
@@ -566,7 +585,7 @@ public final class TextFormat {
     public boolean isEmpty() {
         return font == null && size == null && color == null && bold == null && italic == null
             && underline == null && strikethrough == null && letterSpacing == null && url == null && target == null
-            && align == null && leftMargin == null && rightMargin == null && indent == null
+            && align == null && verticalAlign == null && leftMargin == null && rightMargin == null && indent == null
             && leading == null && blockIndent == null && bullet == null && tabStops == null;
     }
 
@@ -590,7 +609,7 @@ public final class TextFormat {
             && Objects.equals(italic, other.italic) && Objects.equals(underline, other.underline)
             && Objects.equals(strikethrough, other.strikethrough)
             && Objects.equals(letterSpacing, other.letterSpacing) && Objects.equals(url, other.url)
-            && Objects.equals(target, other.target) && align == other.align
+            && Objects.equals(target, other.target) && align == other.align && verticalAlign == other.verticalAlign
             && Objects.equals(leftMargin, other.leftMargin) && Objects.equals(rightMargin, other.rightMargin)
             && Objects.equals(indent, other.indent) && Objects.equals(leading, other.leading)
             && Objects.equals(blockIndent, other.blockIndent) && Objects.equals(bullet, other.bullet)
