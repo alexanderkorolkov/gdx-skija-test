@@ -25,7 +25,9 @@ public class VerticalFormatFieldTest extends ApplicationAdapter {
     io.github.alexanderkorolkov.text.TextField aktField;
     io.github.alexanderkorolkov.text.TextField aktArea;
     io.github.alexanderkorolkov.text.TextField aktTyping;
-
+    TextFormat lo;
+    TextFormat md;
+    TextFormat hi;
     Skin skin;
     @Override
     public void create() {
@@ -42,6 +44,11 @@ public class VerticalFormatFieldTest extends ApplicationAdapter {
         String text = "Emoji: '🎉'";
         String longText =
                 "ABCDEFGHIJKLMNOPQRSTUVWXYabcdefghijklmnopqrstuvwxyABCDEFGHIJKLMNOPQRSTUVWXYabcdefghijklmnopqrstuvwxy";
+
+        lo = new TextFormat().setVerticalAlign(TextFormat.VerticalAlign.BOTTOM);
+        md = new TextFormat().setVerticalAlign(TextFormat.VerticalAlign.CENTER);
+        hi = new TextFormat().setVerticalAlign(TextFormat.VerticalAlign.TOP);
+
         aktField = new io.github.alexanderkorolkov.text.TextField();
         aktField.setFont("Gentium");
         aktField.setFontSize(16f);
@@ -49,16 +56,6 @@ public class VerticalFormatFieldTest extends ApplicationAdapter {
         aktField.setWidth(500);
         aktField.setHeight(48);
         aktField.setText(text);
-
-        TextFormat lo = new TextFormat().setVerticalAlign(TextFormat.VerticalAlign.BOTTOM);
-        TextFormat md = new TextFormat().setVerticalAlign(TextFormat.VerticalAlign.CENTER);
-        TextFormat hi = new TextFormat().setVerticalAlign(TextFormat.VerticalAlign.TOP);
-        aktField.setTextFormat(lo, 0, 1);
-        aktField.setTextFormat(md, 1, 2);
-        aktField.setTextFormat(hi, 2, 3);
-        aktField.setTextFormat(md, 3, 4);
-        aktField.setTextFormat(lo, 4, 5);
-        aktField.setTextFormat(md, 5, 6);
 
         aktArea = new io.github.alexanderkorolkov.text.TextField();
         aktArea.setMultiline(true);
@@ -102,6 +99,15 @@ public class VerticalFormatFieldTest extends ApplicationAdapter {
 
         if(Gdx.input.isKeyJustPressed(Input.Keys.T))
             aktTyping.addAction(new TypingAction(0.16f));
+
+        // Should change vertical alignment format about every half-second.
+        // Does not currently do anything.
+        switch ((int)(System.currentTimeMillis() >>> 9) & 3){
+            case 0:  aktField.setTextFormat(lo); break;
+            case 2:  aktField.setTextFormat(hi); break;
+            default: aktField.setTextFormat(md); break;
+        }
+
         stage.act();
         stage.draw();
     }
