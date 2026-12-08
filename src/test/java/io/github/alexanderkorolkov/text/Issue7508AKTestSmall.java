@@ -104,6 +104,34 @@ It allocates every frame, going up to using 1.5GMB of RAM before dropping below 
 58720256, Native heap: 58720256
  */
 
+/*
+With the default GC but a single-line TextField (multiline disabled), this gets reliably over 1400 FPS,
+but still allocates a little every frame.
+
+[MEMORY] text size: 1000 bytes
+[MEMORY] ThreadMXBean reports font16 uses
+2283640 bytes.
+[MEMORY] ThreadMXBean reports label uses
+740624 bytes.
+[MEMORY] Java heap:
+4757160, Native heap: 4757160
+[MEMORY] Java heap:
+4864696, Native heap: 4864696
+[MEMORY] Java heap:
+4864696, Native heap: 4864696
+[MEMORY] Java heap:
+4864696, Native heap: 4864696
+...
+[MEMORY] Java heap:
+12102992, Native heap: 12102992
+[MEMORY] Java heap:
+12102992, Native heap: 12102992
+[MEMORY] Java heap:
+4002056, Native heap: 4002056
+[MEMORY] Java heap:
+4002056, Native heap: 4002056
+
+ */
 /**
  * Tests <a href="https://github.com/libgdx/libgdx/issues/7508">libGDX issue 7508</a>, using a stress-test for
  * very large Labels, but uses a TextField from this library instead.
@@ -172,7 +200,7 @@ public class Issue7508AKTestSmall extends ApplicationAdapter {
     final TextField[] label = new TextField[1];
     memory = measure(() -> {
       label[0] = new TextField();
-      label[0].setMultiline(true);
+      label[0].setMultiline(false);
       label[0].setWidth(600);
       label[0].setHeight(500);
       label[0].setFont("OpenSans");

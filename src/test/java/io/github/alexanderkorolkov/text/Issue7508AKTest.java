@@ -106,6 +106,31 @@ It allocates every frame, going up to using 1.5GB of RAM before dropping below 7
 1539309568, Native heap: 1539309568
 [MEMORY] Java heap:
 69206016, Native heap: 69206016
+ */
+
+/*
+With the default GC and multiline disabled (so this shows one long line), this reliably gets over 1200 FPS, but still
+allocates constantly.
+[MEMORY] text size: 100000 bytes
+[MEMORY] ThreadMXBean reports font16 uses
+2284936 bytes.
+[MEMORY] ThreadMXBean reports label uses
+1209720 bytes.
+[MEMORY] Java heap:
+5495952, Native heap: 5495952
+[MEMORY] Java heap:
+5606688, Native heap: 5606688
+[MEMORY] Java heap:
+5606688, Native heap: 5606688
+[MEMORY] Java heap:
+5715352, Native heap: 5715352
+...
+[MEMORY] Java heap:
+12301488, Native heap: 12301488
+[MEMORY] Java heap:
+4371672, Native heap: 4371672
+[MEMORY] Java heap:
+4392544, Native heap: 4392544
 
  */
 
@@ -177,7 +202,7 @@ public class Issue7508AKTest extends ApplicationAdapter {
     final TextField[] label = new TextField[1];
     memory = measure(() -> {
       label[0] = new TextField();
-      label[0].setMultiline(true);
+      label[0].setMultiline(false);
       label[0].setWidth(600);
       label[0].setHeight(500);
       label[0].setFont("OpenSans");
