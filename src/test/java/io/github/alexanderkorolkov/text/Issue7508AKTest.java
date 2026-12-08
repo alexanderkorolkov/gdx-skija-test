@@ -69,6 +69,43 @@ It reliably gets over 93 FPS.
  */
 
 /*
+Eliminating lambda creation for drawClipped() only reduces the allocation a nearly-insignificant amount.
+
+[MEMORY] text size: 100000 bytes
+[MEMORY] ThreadMXBean reports font16 uses
+2283576 bytes.
+[MEMORY] ThreadMXBean reports label uses
+9868368 bytes.
+[MEMORY] Java heap:
+9664512, Native heap: 9664512
+[MEMORY] Java heap:
+11174632, Native heap: 11174632
+[MEMORY] Java heap:
+12717640, Native heap: 12717640
+[MEMORY] Java heap:
+13832880, Native heap: 13832880
+[MEMORY] Java heap:
+7241696, Native heap: 7241696
+[MEMORY] Java heap:
+8239544, Native heap: 8239544
+[MEMORY] Java heap:
+9237424, Native heap: 9237424
+[MEMORY] Java heap:
+10377840, Native heap: 10377840
+[MEMORY] Java heap:
+11375688, Native heap: 11375688
+[MEMORY] Java heap:
+12373568, Native heap: 12373568
+[MEMORY] Java heap:
+13513984, Native heap: 13513984
+[MEMORY] Java heap:
+14555680, Native heap: 14555680
+[MEMORY] Java heap:
+7286792, Native heap: 7286792
+
+ */
+
+/*
 With ZGC, this reliably gets 78 or higher FPS.
 It allocates every frame, going up to using 1.5GB of RAM before dropping below 70MB.
 
@@ -202,7 +239,7 @@ public class Issue7508AKTest extends ApplicationAdapter {
     final TextField[] label = new TextField[1];
     memory = measure(() -> {
       label[0] = new TextField();
-      label[0].setMultiline(false);
+      label[0].setMultiline(true);
       label[0].setWidth(600);
       label[0].setHeight(500);
       label[0].setFont("OpenSans");

@@ -5473,11 +5473,7 @@ public final class TextField extends WidgetGroup implements Disposable {
             }
 
             if (!lines.isEmpty()) {
-                drawClipped(batch, () -> {
-                    prepareDrawColor(parentAlpha);
-                    drawPlaceholder(parentAlpha);
-                    drawMultilineText(batch, parentAlpha);
-                });
+                drawClipped(batch, parentAlpha);
             }
         } finally {
             if (applyTransform) {
@@ -5756,7 +5752,7 @@ public final class TextField extends WidgetGroup implements Disposable {
         float baseline = getLineBaseline(0);
         drawPosition.set(getLineLeft(line) + getLineAlignmentOffset(line) - scrollX, baseline);
         localToScreenCoordinates(drawPosition);
-        drawClipped(batch, () -> drawSingleLineText(batch, parentAlpha));
+        drawClippedSingleLine(batch, parentAlpha);
     }
 
     private boolean canUseSingleLineChunks() {
@@ -6063,7 +6059,7 @@ public final class TextField extends WidgetGroup implements Disposable {
         drawColor.a *= parentAlpha;
     }
 
-    private void drawClipped(Batch batch, Runnable drawing) {
+    private void drawClipped(Batch batch, float parentAlpha) {
         boolean batchWasDrawing = batch.isDrawing();
         if (batchWasDrawing) {
             batch.end();
@@ -6118,7 +6114,80 @@ public final class TextField extends WidgetGroup implements Disposable {
 
             Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
             Gdx.gl.glScissor(clipX, clipY, clipWidth, clipHeight);
-            drawing.run();
+            prepareDrawColor(parentAlpha);
+            drawPlaceholder(parentAlpha);
+            drawMultilineText(batch, parentAlpha);
+
+        } finally {
+            if (oldScissorEnabled) {
+                Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
+                Gdx.gl.glScissor(oldX, oldY, oldWidth, oldHeight);
+            } else {
+                Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
+            }
+
+            if (batchWasDrawing) {
+                batch.begin();
+            }
+        }
+    }
+
+    private void drawClippedSingleLine(Batch batch, float parentAlpha) {
+        boolean batchWasDrawing = batch.isDrawing();
+        if (batchWasDrawing) {
+            batch.end();
+        }
+
+        boolean oldScissorEnabled = Gdx.gl.glIsEnabled(GL20.GL_SCISSOR_TEST);
+        savedScissor.clear();
+        Gdx.gl.glGetIntegerv(GL20.GL_SCISSOR_BOX, savedScissor);
+
+        int oldX = savedScissor.get(0);
+        int oldY = savedScissor.get(1);
+        int oldWidth = savedScissor.get(2);
+        int oldHeight = savedScissor.get(3);
+
+        try {
+            clipBottomLeft.set(0f, 0f);
+            clipTopRight.set(getWidth(), getHeight());
+            localToScreenCoordinates(clipBottomLeft);
+            localToScreenCoordinates(clipTopRight);
+
+            float scaleX = Gdx.graphics.getBackBufferWidth() / (float) Gdx.graphics.getWidth();
+            float scaleY = Gdx.graphics.getBackBufferHeight() / (float) Gdx.graphics.getHeight();
+
+            int clipX = Math.round(Math.min(clipBottomLeft.x, clipTopRight.x) * scaleX);
+            int clipRight = Math.round(Math.max(clipBottomLeft.x, clipTopRight.x) * scaleX);
+            int clipTop = getHeight() > 0f
+                ? Math.round(Math.min(clipBottomLeft.y, clipTopRight.y) * scaleY)
+                : 0;
+            int clipBottom = getHeight() > 0f
+                ? Math.round(Math.max(clipBottomLeft.y, clipTopRight.y) * scaleY)
+                : Gdx.graphics.getBackBufferHeight();
+
+            int clipY = getHeight() > 0f
+                ? Gdx.graphics.getBackBufferHeight() - clipBottom
+                : 0;
+            int clipWidth = Math.max(0, clipRight - clipX);
+            int clipHeight = Math.max(0, clipBottom - clipTop);
+
+            if (oldScissorEnabled) {
+                int right = Math.min(clipX + clipWidth, oldX + oldWidth);
+                int top = Math.max(clipY, oldY);
+                int bottom = Math.min(clipY + clipHeight, oldY + oldHeight);
+                clipX = Math.max(clipX, oldX);
+                clipY = top;
+                clipWidth = Math.max(0, right - clipX);
+                clipHeight = Math.max(0, bottom - clipY);
+            }
+
+            if (clipWidth <= 0 || clipHeight <= 0) {
+                return;
+            }
+
+            Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
+            Gdx.gl.glScissor(clipX, clipY, clipWidth, clipHeight);
+            drawSingleLineText(batch, parentAlpha);
         } finally {
             if (oldScissorEnabled) {
                 Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);

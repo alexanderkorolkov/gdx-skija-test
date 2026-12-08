@@ -200,7 +200,7 @@ public class Issue7508AKTestSmall extends ApplicationAdapter {
     final TextField[] label = new TextField[1];
     memory = measure(() -> {
       label[0] = new TextField();
-      label[0].setMultiline(false);
+      label[0].setMultiline(true);
       label[0].setWidth(600);
       label[0].setHeight(500);
       label[0].setFont("OpenSans");
