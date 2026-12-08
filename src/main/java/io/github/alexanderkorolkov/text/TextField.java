@@ -630,6 +630,7 @@ public final class TextField extends WidgetGroup implements Disposable {
     private final TextFilters effects = new TextFilters();
     private final TextFormatRange textFormats = new TextFormatRange();
     private TextFormat defaultTextFormat = new TextFormat();
+    private TextFormat tempTextFormat = new TextFormat();
     private final HtmlContent htmlContent;
     private final List<HtmlImagePlacement> htmlImagePlacements = new ArrayList<>();
     private HtmlImageProvider htmlImageProvider;
@@ -2318,7 +2319,7 @@ public final class TextField extends WidgetGroup implements Disposable {
     }
 
     private TextFormat resolveBaseFormat(int index) {
-        TextFormat format = defaultTextFormat.copy();
+        TextFormat format = tempTextFormat.set(defaultTextFormat);
         format.merge(textFormats.getFormatAt(index));
         return format;
     }
@@ -3668,7 +3669,7 @@ public final class TextField extends WidgetGroup implements Disposable {
     }
 
     private TextFormat resolveParagraphFormat(int paragraphStart, int paragraphEnd) {
-        TextFormat format = defaultTextFormat.copy();
+        TextFormat format = tempTextFormat.set(defaultTextFormat);
         if (paragraphStart >= 0 && paragraphStart <= text.length()) {
             format.merge(textFormats.getFormatAt(paragraphStart));
         }
