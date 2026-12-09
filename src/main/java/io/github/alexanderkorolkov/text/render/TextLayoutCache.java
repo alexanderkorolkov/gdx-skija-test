@@ -1,5 +1,7 @@
 package io.github.alexanderkorolkov.text.render;
 
+import com.badlogic.gdx.utils.IntMap;
+import com.badlogic.gdx.utils.ObjectMap;
 import io.github.alexanderkorolkov.text.FontManager;
 import io.github.alexanderkorolkov.text.layout.GraphemeAwareShaper;
 import io.github.humbleui.skija.Font;
@@ -18,8 +20,9 @@ final class TextLayoutCache implements AutoCloseable {
 
     private final FontManager fonts;
     private final Shaper shaper;
-    private final LinkedHashMap<Key, Layout> layouts = new LinkedHashMap<>(128, 0.75f, true);
+    private final IntMap<ObjectMap<String, LinkedHashMap<String, Layout>>> nestedLayouts = new IntMap<>(16, 0.75f);
     private long cachedChars;
+    private int layoutCount = 0;
     private boolean closed;
 
     TextLayoutCache(FontManager fonts, Shaper shaper) {
@@ -30,9 +33,15 @@ final class TextLayoutCache implements AutoCloseable {
     Layout get(String text, FontManager.FontFace face, float size) {
         ensureOpen();
         if (text == null || text.isEmpty()) return null;
-        Key key = new Key(text, face.getKey(), Float.floatToIntBits(size));
-        Layout cached = layouts.get(key);
-        if (cached != null) return cached;
+        int bits = Float.floatToIntBits(size);
+        ObjectMap<String, LinkedHashMap<String, Layout>> byFace = nestedLayouts.get(bits);
+        if(byFace != null){
+            LinkedHashMap<String, Layout> byText = byFace.get(face.getKey());
+            if(byText != null){
+                Layout cached = byText.get(text);
+                if (cached != null) return cached;
+            }
+        }
         Font font = fonts.getFont(face, size);
         GraphemeAwareShaper.ShapedLine shapedLine = GraphemeAwareShaper.shapeLineWithGeometry(shaper, text, font);
         TextLine line = shapedLine.getLine();
@@ -57,7 +66,8 @@ final class TextLayoutCache implements AutoCloseable {
         }
         Layout layout = new Layout(text, shapedLine, line, blob);
         try {
-            cache(key, layout);
+            cache(bits, face.getKey(), text, layout);
+//            cache(key, layout);
         } catch (RuntimeException exception) {
             try {
                 layout.close();
@@ -71,7 +81,7 @@ final class TextLayoutCache implements AutoCloseable {
 
     int size() {
         ensureOpen();
-        return layouts.size();
+        return layoutCount;
     }
 
     void clear() {
@@ -80,32 +90,52 @@ final class TextLayoutCache implements AutoCloseable {
     }
 
     private void clearEntries() {
-        Layout[] oldLayouts = layouts.values().toArray(new Layout[0]);
-        layouts.clear();
-        cachedChars = 0L;
+//        Layout[] oldLayouts = layouts.values().toArray(new Layout[0]);
+//        layouts.clear();
         RuntimeException failure = null;
-        for (Layout layout : oldLayouts) {
-            try {
-                layout.close();
-            } catch (RuntimeException exception) {
-                if (failure == null) failure = exception;
-                else failure.addSuppressed(exception);
+
+        for(ObjectMap<String, LinkedHashMap<String, Layout>> bf : nestedLayouts.values()){
+            for(LinkedHashMap<String, Layout> bt : bf.values()){
+                for(Layout layout : bt.values()) {
+                    try {
+                        layout.close();
+                    } catch (RuntimeException exception) {
+                        if (failure == null) failure = exception;
+                        else failure.addSuppressed(exception);
+                    }
+                }
+                bt.clear();
             }
+            bf.clear();
         }
+        nestedLayouts.clear();
+        layoutCount = 0;
+        cachedChars = 0L;
         if (failure != null) throw failure;
     }
 
-    private void cache(Key key, Layout layout) {
-        long addedChars = key.text.length();
-        while (!layouts.isEmpty() && (layouts.size() >= MAX_LAYOUTS || cachedChars + addedChars > MAX_TEXT_CHARS)) {
-            Iterator<Map.Entry<Key, Layout>> iterator = layouts.entrySet().iterator();
+    private void cache(int bits, String faceKey, String text, Layout layout) {
+        long addedChars = text.length();
+        ObjectMap<String, LinkedHashMap<String, Layout>> byFace = nestedLayouts.get(bits);
+        if(byFace == null) {
+            byFace = new ObjectMap<>(16, 0.75f);
+            nestedLayouts.put(bits, byFace);
+        }
+        LinkedHashMap<String, Layout> byText = byFace.get(faceKey);
+        if(byText == null){
+            byText = new LinkedHashMap<>(128, 0.75f, true);
+            byFace.put(faceKey, byText);
+        }
+        while (!byText.isEmpty() && (layoutCount >= MAX_LAYOUTS || cachedChars + addedChars > MAX_TEXT_CHARS)) {
+            Iterator<Map.Entry<String, Layout>> iterator = byText.entrySet().iterator();
             if (!iterator.hasNext()) break;
-            Map.Entry<Key, Layout> eldest = iterator.next();
-            cachedChars -= eldest.getKey().text.length();
+            Map.Entry<String, Layout> eldest = iterator.next();
+            cachedChars -= eldest.getKey().length();
             iterator.remove();
             eldest.getValue().close();
+            layoutCount--;
         }
-        layouts.put(key, layout);
+        if(byText.put(text, layout) == null) layoutCount++;
         cachedChars += addedChars;
     }
 
@@ -154,36 +184,6 @@ final class TextLayoutCache implements AutoCloseable {
                 else failure.addSuppressed(exception);
             }
             if (failure != null) throw failure;
-        }
-    }
-
-    private static final class Key {
-        private final String text;
-        private final String fontKey;
-        private final int sizeBits;
-        private final int hashCode;
-
-        private Key(String text, String fontKey, int sizeBits) {
-            this.text = text;
-            this.fontKey = fontKey;
-            this.sizeBits = sizeBits;
-            int hash = text.hashCode();
-            hash = 31 * hash + fontKey.hashCode();
-            hash = 31 * hash + sizeBits;
-            hashCode = hash;
-        }
-
-        @Override
-        public boolean equals(Object object) {
-            if (this == object) return true;
-            if (!(object instanceof Key)) return false;
-            Key other = (Key) object;
-            return sizeBits == other.sizeBits && fontKey.equals(other.fontKey) && text.equals(other.text);
-        }
-
-        @Override
-        public int hashCode() {
-            return hashCode;
         }
     }
 }
