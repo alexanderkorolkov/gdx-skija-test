@@ -5474,7 +5474,7 @@ public final class TextField extends WidgetGroup implements Disposable {
             }
 
             if (!lines.isEmpty()) {
-                drawClipped(batch, parentAlpha);
+                drawClippedMultiline(batch, parentAlpha);
             }
         } finally {
             if (applyTransform) {
@@ -6060,7 +6060,7 @@ public final class TextField extends WidgetGroup implements Disposable {
         drawColor.a *= parentAlpha;
     }
 
-    private void drawClipped(Batch batch, float parentAlpha) {
+    private void drawClippedMultiline(Batch batch, float parentAlpha) {
         boolean batchWasDrawing = batch.isDrawing();
         if (batchWasDrawing) {
             batch.end();
