@@ -45,13 +45,6 @@ import java.util.Objects;
  */
 public final class TextField extends WidgetGroup implements Disposable {
 
-    public static long substringLengthAllocated = 0L;
-
-    public static String loggingSubstring(String text, int beginIndex, int endIndex){
-        substringLengthAllocated += endIndex - beginIndex;
-        return text.substring(beginIndex, endIndex);
-    }
-
     /**
      * Describes the current state of an HTML image resource.
      */
@@ -5587,10 +5580,8 @@ public final class TextField extends WidgetGroup implements Disposable {
             if (line.firstInParagraph && Boolean.TRUE.equals(paragraphFormat.getBullet())) {
                 renderer.drawText("•", font, fontSize, bold, drawPosition.x - getBulletWidth(paragraphFormat), drawPosition.y, argb, false, effects);
             }
-            if (hasHtmlImageInRange(line.start, endLine))
-                drawLineWithImages(batch, line, lineIndex, argb, parentAlpha);
-            else
-                drawAlignedLine(line, lineText, argb, paragraphFormat);
+            if (hasHtmlImageInRange(line.start, endLine)) drawLineWithImages(batch, line, lineIndex, argb, parentAlpha);
+            else drawAlignedLine(line, lineText, argb, paragraphFormat);
             drawMultilineCaret(line, lineIndex, caretLineIndex);
         }
         drawFloatingHtmlImages(batch, parentAlpha);
@@ -5700,7 +5691,7 @@ public final class TextField extends WidgetGroup implements Disposable {
     private void drawAlignedLine(VisualLine line, String lineText, int argb, TextFormat paragraphFormat) {
         if (paragraphFormat.getAlign() != TextFormat.Align.JUSTIFY || lineIndexIsParagraphLast(line)) {
             if(maxLength < line.end)
-                drawSegment(loggingSubstring(lineText, 0, Math.max(0, maxLength - line.start)), drawPosition.x, drawPosition.y, argb, effects, line.start);
+                drawSegment(lineText.substring(0, Math.max(0, maxLength - line.start)), drawPosition.x, drawPosition.y, argb, effects, line.start);
             else
                 drawSegment(lineText, drawPosition.x, drawPosition.y, argb, effects, line.start);
             return;
@@ -5710,7 +5701,7 @@ public final class TextField extends WidgetGroup implements Disposable {
         for (int i = 0; i < length; i++) if (lineText.charAt(i) == ' ') spaces++;
         float extra = spaces == 0 ? 0f : Math.max(0f, getWidth() - getLineLeft(line) - 4f - getLineRightMargin(line) - getLineTextWidth(line)) / spaces;
         if (extra <= 0f) {
-            drawSegment(loggingSubstring(lineText, 0, length), drawPosition.x, drawPosition.y, argb, effects, line.start);
+            drawSegment(lineText.substring(0, length), drawPosition.x, drawPosition.y, argb, effects, line.start);
             return;
         }
         int cursor = 0;
@@ -5719,12 +5710,12 @@ public final class TextField extends WidgetGroup implements Disposable {
             int next = cursor;
             while (next < length && lineText.charAt(next) != ' ') next++;
             if (next > cursor) {
-                String word = loggingSubstring(lineText, cursor, next);
+                String word = lineText.substring(cursor, next);
                 drawSegment(word, x, drawPosition.y, argb, effects, line.start + cursor);
                 x += measureWidth(word, line.start + cursor);
             }
             if (next < length) {
-                String space = loggingSubstring(lineText, next, next + 1);
+                String space = lineText.substring(next, next + 1);
                 drawSegment(space, x, drawPosition.y, argb, effects, line.start + next);
                 x += measureWidth(space, line.start + next) + extra;
                 cursor = next + 1;
