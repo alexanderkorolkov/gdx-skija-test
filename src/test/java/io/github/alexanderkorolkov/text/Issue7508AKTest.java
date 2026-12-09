@@ -102,7 +102,46 @@ Eliminating lambda creation for drawClipped() only reduces the allocation a near
 14555680, Native heap: 14555680
 [MEMORY] Java heap:
 7286792, Native heap: 7286792
+ */
 
+/*
+With the default GC and heavy cache optimizations, this allocates constantly, but never uses more than 30MB of RAM.
+(Usually, it caps at 22MB, but once it hit 30MB for some reason...) It reliably gets over 110 FPS.
+[MEMORY] text size: 100000 bytes
+[MEMORY] ThreadMXBean reports font16 uses
+2325480 bytes.
+[MEMORY] ThreadMXBean reports label uses
+6022976 bytes.
+[MEMORY] Java heap:
+11998872, Native heap: 11998872
+[MEMORY] Java heap:
+6548376, Native heap: 6548376
+[MEMORY] Java heap:
+7565032, Native heap: 7565032
+[MEMORY] Java heap:
+8188248, Native heap: 8188248
+[MEMORY] Java heap:
+8844248, Native heap: 8844248
+[MEMORY] Java heap:
+9467432, Native heap: 9467432
+[MEMORY] Java heap:
+10123432, Native heap: 10123432
+[MEMORY] Java heap:
+10746648, Native heap: 10746648
+[MEMORY] Java heap:
+11402648, Native heap: 11402648
+[MEMORY] Java heap:
+12025832, Native heap: 12025832
+[MEMORY] Java heap:
+12684000, Native heap: 12684000
+[MEMORY] Java heap:
+13307216, Native heap: 13307216
+[MEMORY] Java heap:
+13963216, Native heap: 13963216
+[MEMORY] Java heap:
+6357784, Native heap: 6357784
+[MEMORY] Java heap:
+6928536, Native heap: 6928536
  */
 
 /*

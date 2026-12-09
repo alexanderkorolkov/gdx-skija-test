@@ -67,7 +67,6 @@ final class TextLayoutCache implements AutoCloseable {
         Layout layout = new Layout(text, shapedLine, line, blob);
         try {
             cache(bits, face.getKey(), text, layout);
-//            cache(key, layout);
         } catch (RuntimeException exception) {
             try {
                 layout.close();
@@ -135,7 +134,9 @@ final class TextLayoutCache implements AutoCloseable {
             eldest.getValue().close();
             layoutCount--;
         }
-        if(byText.put(text, layout) == null) layoutCount++;
+        Layout existingLayout = byText.put(text, layout);
+        if(existingLayout == null) layoutCount++;
+        else if(!existingLayout.closed) existingLayout.close();
         cachedChars += addedChars;
     }
 
