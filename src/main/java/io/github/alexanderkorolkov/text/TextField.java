@@ -45,7 +45,6 @@ import java.util.Objects;
  */
 public final class TextField extends WidgetGroup implements Disposable {
 
-    public static long keysCreated = 0L;
     /**
      * Describes the current state of an HTML image resource.
      */

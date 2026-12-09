@@ -217,13 +217,11 @@ public class Issue7508AKTestSmall extends ApplicationAdapter {
 
   @Override
   public void render() {
-    TextField.keysCreated = 0;
     ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
     stage.act();
     stage.getViewport().apply(true);
     stage.draw();
-    Gdx.app.log("MEMORY", "Java heap: " + Gdx.app.getJavaHeap() + ", Native heap: " + Gdx.app.getNativeHeap() +
-            ", TextLayoutCache Keys created this frame: " + TextField.keysCreated);
+    Gdx.app.log("MEMORY", "Java heap:\n" + Gdx.app.getJavaHeap() + ", Native heap: " + Gdx.app.getNativeHeap());
     Gdx.graphics.setTitle(Gdx.graphics.getFramesPerSecond() + " FPS");
   }
 

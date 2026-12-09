@@ -1,7 +1,6 @@
 package io.github.alexanderkorolkov.text.render;
 
 import io.github.alexanderkorolkov.text.FontManager;
-import io.github.alexanderkorolkov.text.TextField;
 import io.github.alexanderkorolkov.text.layout.GraphemeAwareShaper;
 import io.github.humbleui.skija.Font;
 import io.github.humbleui.skija.TextBlob;
@@ -172,8 +171,6 @@ final class TextLayoutCache implements AutoCloseable {
             hash = 31 * hash + fontKey.hashCode();
             hash = 31 * hash + sizeBits;
             hashCode = hash;
-
-            TextField.keysCreated++;
         }
 
         @Override
