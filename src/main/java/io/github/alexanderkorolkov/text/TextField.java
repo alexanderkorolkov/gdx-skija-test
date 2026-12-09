@@ -2299,10 +2299,10 @@ public final class TextField extends WidgetGroup implements Disposable {
     }
 
     private TextFormat getCaretFormat() {
-        TextFormat format = defaultTextFormat.copy();
+        TextFormat format = tempTextFormat.set(defaultTextFormat);
         if (!text.isEmpty()) {
             int index = caretPosition > 0 ? GraphemeSegmenter.previous(text, caretPosition) : caretPosition;
-            format.merge(textFormats.getFormatAt(clamp(index, 0, text.length() - 1)));
+            textFormats.mergeWithFormatAt(format, clamp(index, 0, text.length() - 1));
         }
         return format;
     }
@@ -2320,7 +2320,7 @@ public final class TextField extends WidgetGroup implements Disposable {
 
     private TextFormat resolveBaseFormat(int index) {
         TextFormat format = tempTextFormat.set(defaultTextFormat);
-        format.merge(textFormats.getFormatAt(index));
+        textFormats.mergeWithFormatAt(format, index);
         return format;
     }
 
@@ -3671,7 +3671,7 @@ public final class TextField extends WidgetGroup implements Disposable {
     private TextFormat resolveParagraphFormat(int paragraphStart, int paragraphEnd) {
         TextFormat format = tempTextFormat.set(defaultTextFormat);
         if (paragraphStart >= 0 && paragraphStart <= text.length()) {
-            format.merge(textFormats.getFormatAt(paragraphStart));
+            textFormats.mergeWithFormatAt(format, paragraphStart);
         }
         return format;
     }
