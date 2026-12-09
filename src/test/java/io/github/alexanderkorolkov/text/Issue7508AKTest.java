@@ -256,11 +256,13 @@ public class Issue7508AKTest extends ApplicationAdapter {
 
   @Override
   public void render() {
+    TextField.substringLengthAllocated = 0;
     ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
     stage.act();
     stage.getViewport().apply(true);
     stage.draw();
-    Gdx.app.log("MEMORY", "Java heap:\n" + Gdx.app.getJavaHeap() + ", Native heap: " + Gdx.app.getNativeHeap());
+    Gdx.app.log("MEMORY", "Java heap: " + Gdx.app.getJavaHeap() + ", Native heap: " + Gdx.app.getNativeHeap() +
+            ", substring length allocated this frame: " + TextField.substringLengthAllocated);
     Gdx.graphics.setTitle(Gdx.graphics.getFramesPerSecond() + " FPS");
   }
 

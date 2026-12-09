@@ -95,6 +95,7 @@ final class TextBuffer implements CharSequence {
         if (start < 0 || end < start || end > length) throw new IndexOutOfBoundsException(start + ".." + end + ", length=" + length);
         if (start == end) return "";
         if (start == 0 && end == length) return toString();
+        TextField.substringLengthAllocated += end - start;
         StringBuilder result = new StringBuilder(end - start);
         appendRange(root, 0, start, end, result);
         return result.toString();
