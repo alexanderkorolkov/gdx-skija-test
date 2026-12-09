@@ -145,6 +145,24 @@ public final class TextFormatRange {
         return new TextFormat();
     }
 
+    public TextFormat mergeWithFormatAt(TextFormat basis, int index){
+        int low = 0;
+        int high = ranges.size() - 1;
+        while (low <= high) {
+            int middle = (low + high) >>> 1;
+            Range range = ranges.get(middle);
+            if (index < range.start) {
+                high = middle - 1;
+            } else if (index >= range.end) {
+                low = middle + 1;
+            } else {
+                return basis.merge(range.format);
+            }
+        }
+        return basis;
+
+    }
+
     /**
      * Returns the format only when the entire range has one matching format.
      *
